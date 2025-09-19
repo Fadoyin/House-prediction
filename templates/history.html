@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History - UK House Price Predictor{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">
+                <i class="fas fa-history"></i> Prediction History
+            </h1>
+            <p class="lead text-muted">Track all your UK property price predictions</p>
+        </div>
+    </div>
+    
+    {% if predictions.items %}
+    <div class="row">
+        <div class="col-12">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Property Type</th>
+                            <th>Area (m²)</th>
+                            <th>Bedrooms</th>
+                            <th>Predicted Price</th>
+                            <th>Confidence</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prediction in predictions.items %}
+                        <tr>
+                            <td>{{ prediction.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>
+                                {{ prediction.location }}
+                                {% if prediction.postcode %}
+                                    <br><small class="text-muted">{{ prediction.postcode }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ prediction.property_type }}</span>
+                            </td>
+                            <td>{{ prediction.area }}</td>
+                            <td>{{ prediction.bedrooms }}</td>
+                            <td>
+                                <strong class="text-success">£{{ "{:,.0f}".format(prediction.predicted_price) }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if prediction.confidence_score >= 85 else 'warning' if prediction.confidence_score >= 75 else 'danger' }}">
+                                    {{ prediction.confidence_score }}%
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_prediction', prediction_id=prediction.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if predictions.pages > 1 %}
+            <nav aria-label="Prediction history pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if predictions.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('history', page=predictions.prev_num) }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in predictions.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != predictions.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('history', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if predictions.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('history', page=predictions.next_num) }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="card">
+                <div class="card-body py-5">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Predictions Found</h4>
+                    <p class="text-muted">You haven't made any predictions yet. Start predicting UK house prices!</p>
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> Make First Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

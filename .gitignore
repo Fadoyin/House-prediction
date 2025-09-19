@@ -1,0 +1,49 @@
+# Large video files
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# AI Engineering Bootcamp videos
+AI\ Engineering\ Bootcamp.part1\ \(1\)/
+
+# Beginner Python Primer videos
+Beginner\ Python\ Primer\ for\ AI\ Engineering/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database files (optional - uncomment if you don't want to track the database)
+# instance/
+# *.db
+
+# Log files
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*.tmp
+*.temp

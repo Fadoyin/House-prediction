@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Make a Prediction - UK House Price Predictor{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    .preview-price {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .preview-price h3 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="card-title mb-0">
+                        <i class="fas fa-calculator"></i> UK House Price Prediction
+                    </h2>
+                    <p class="mb-0 mt-2">Enter your property details to get an accurate price estimate in British Pounds</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Live Price Preview -->
+                    <div class="preview-price">
+                        <h3 id="previewPrice">£0</h3>
+                        <p class="mb-0">Estimated Property Value</p>
+                    </div>
+                    
+                    <form method="POST" id="predictionForm">
+                        <div class="row g-3">
+                            <!-- Area -->
+                            <div class="col-md-6">
+                                <label for="area" class="form-label">Area (sq meters)</label>
+                                <input type="number" class="form-control" id="area" name="area" 
+                                       min="20" max="500" step="5" value="85" required>
+                                <div class="form-text">Typical UK house: 85-120 sq meters</div>
+                            </div>
+                            
+                            <!-- Bedrooms -->
+                            <div class="col-md-6">
+                                <label for="bedrooms" class="form-label">Bedrooms</label>
+                                <select class="form-select" id="bedrooms" name="bedrooms" required>
+                                    <option value="1">1 Bedroom</option>
+                                    <option value="2">2 Bedrooms</option>
+                                    <option value="3" selected>3 Bedrooms</option>
+                                    <option value="4">4 Bedrooms</option>
+                                    <option value="5">5+ Bedrooms</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Bathrooms -->
+                            <div class="col-md-6">
+                                <label for="bathrooms" class="form-label">Bathrooms</label>
+                                <select class="form-select" id="bathrooms" name="bathrooms" required>
+                                    <option value="1">1 Bathroom</option>
+                                    <option value="2" selected>2 Bathrooms</option>
+                                    <option value="3">3 Bathrooms</option>
+                                    <option value="4">4+ Bathrooms</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Age -->
+                            <div class="col-md-6">
+                                <label for="age" class="form-label">Property Age (years)</label>
+                                <input type="number" class="form-control" id="age" name="age" 
+                                       min="0" max="150" value="20" required>
+                                <div class="form-text">UK houses can be very old (100+ years)</div>
+                            </div>
+                            
+                            <!-- Location -->
+                            <div class="col-md-6">
+                                <label for="location" class="form-label">Location</label>
+                                <select class="form-select" id="location" name="location" required>
+                                    <option value="London">London</option>
+                                    <option value="Manchester">Manchester</option>
+                                    <option value="Birmingham">Birmingham</option>
+                                    <option value="Liverpool">Liverpool</option>
+                                    <option value="Leeds">Leeds</option>
+                                    <option value="Sheffield">Sheffield</option>
+                                    <option value="Bristol">Bristol</option>
+                                    <option value="Nottingham">Nottingham</option>
+                                    <option value="Leicester">Leicester</option>
+                                    <option value="Coventry">Coventry</option>
+                                    <option value="Bradford">Bradford</option>
+                                    <option value="Cardiff">Cardiff</option>
+                                    <option value="Belfast">Belfast</option>
+                                    <option value="Newcastle">Newcastle</option>
+                                    <option value="Brighton">Brighton</option>
+                                    <option value="Hull">Hull</option>
+                                    <option value="Plymouth">Plymouth</option>
+                                    <option value="Stoke-on-Trent">Stoke-on-Trent</option>
+                                    <option value="Wolverhampton">Wolverhampton</option>
+                                    <option value="Derby">Derby</option>
+                                    <option value="Swansea">Swansea</option>
+                                    <option value="Southampton">Southampton</option>
+                                    <option value="Salford">Salford</option>
+                                    <option value="Aberdeen">Aberdeen</option>
+                                    <option value="Westminster">Westminster</option>
+                                    <option value="Portsmouth">Portsmouth</option>
+                                    <option value="York">York</option>
+                                    <option value="Peterborough">Peterborough</option>
+                                    <option value="Dundee">Dundee</option>
+                                    <option value="Lancaster">Lancaster</option>
+                                    <option value="Oxford">Oxford</option>
+                                    <option value="Cambridge">Cambridge</option>
+                                    <option value="Norwich">Norwich</option>
+                                    <option value="Preston">Preston</option>
+                                    <option value="St Albans">St Albans</option>
+                                    <option value="Newport">Newport</option>
+                                    <option value="Central Bedfordshire">Central Bedfordshire</option>
+                                    <option value="Telford">Telford</option>
+                                    <option value="Wakefield">Wakefield</option>
+                                    <option value="Exeter">Exeter</option>
+                                    <option value="Eastbourne">Eastbourne</option>
+                                    <option value="Ipswich">Ipswich</option>
+                                    <option value="Guildford">Guildford</option>
+                                    <option value="Gloucester">Gloucester</option>
+                                    <option value="Chelmsford">Chelmsford</option>
+                                    <option value="Chester">Chester</option>
+                                    <option value="Reading">Reading</option>
+                                    <option value="Blackpool">Blackpool</option>
+                                    <option value="Huddersfield">Huddersfield</option>
+                                    <option value="Middlesbrough">Middlesbrough</option>
+                                    <option value="Bolton">Bolton</option>
+                                    <option value="Stockport">Stockport</option>
+                                    <option value="Oldham">Oldham</option>
+                                    <option value="Rochdale">Rochdale</option>
+                                    <option value="Solihull">Solihull</option>
+                                    <option value="Sutton Coldfield">Sutton Coldfield</option>
+                                    <option value="Northampton">Northampton</option>
+                                    <option value="Kingston upon Hull">Kingston upon Hull</option>
+                                    <option value="Southend-on-Sea">Southend-on-Sea</option>
+                                    <option value="Mansfield">Mansfield</option>
+                                    <option value="Swindon">Swindon</option>
+                                    <option value="Grimsby">Grimsby</option>
+                                    <option value="Crewe">Crewe</option>
+                                    <option value="Scunthorpe">Scunthorpe</option>
+                                    <option value="Wigan">Wigan</option>
+                                    <option value="Burnley">Burnley</option>
+                                    <option value="Barrow-in-Furness">Barrow-in-Furness</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Property Type -->
+                            <div class="col-md-6">
+                                <label for="property_type" class="form-label">Property Type</label>
+                                <select class="form-select" id="property_type" name="property_type" required>
+                                    <option value="Detached">Detached</option>
+                                    <option value="Semi-Detached" selected>Semi-Detached</option>
+                                    <option value="Terraced">Terraced</option>
+                                    <option value="Flat/Apartment">Flat/Apartment</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Garage -->
+                            <div class="col-md-6">
+                                <label for="garage" class="form-label">Garage</label>
+                                <select class="form-select" id="garage" name="garage" required>
+                                    <option value="Yes" selected>Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Garden -->
+                            <div class="col-md-6">
+                                <label for="garden" class="form-label">Garden</label>
+                                <select class="form-select" id="garden" name="garden" required>
+                                    <option value="Yes" selected>Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            
+                            <!-- School Rating -->
+                            <div class="col-md-6">
+                                <label for="school_rating" class="form-label">School Rating (1-10)</label>
+                                <input type="range" class="form-range" id="school_rating" name="school_rating" 
+                                       min="1" max="10" step="0.1" value="7.5" oninput="updateSliderValue('school_rating', this.value)">
+                                <div class="form-text">Current value: <span id="school_rating_value">7.5</span></div>
+                            </div>
+                            
+                            <!-- Crime Rate -->
+                            <div class="col-md-6">
+                                <label for="crime_rate" class="form-label">Crime Rate (per 1000)</label>
+                                <input type="range" class="form-range" id="crime_rate" name="crime_rate" 
+                                       min="5" max="50" step="1" value="25" oninput="updateSliderValue('crime_rate', this.value)">
+                                <div class="form-text">Current value: <span id="crime_rate_value">25</span></div>
+                            </div>
+                            
+                            <!-- Transport Links -->
+                            <div class="col-md-6">
+                                <label for="transport_links" class="form-label">Transport Links (1-10)</label>
+                                <input type="range" class="form-range" id="transport_links" name="transport_links" 
+                                       min="1" max="10" step="0.1" value="8.0" oninput="updateSliderValue('transport_links', this.value)">
+                                <div class="form-text">Current value: <span id="transport_links_value">8.0</span></div>
+                            </div>
+                            
+                            <!-- Energy Rating -->
+                            <div class="col-md-6">
+                                <label for="energy_rating" class="form-label">Energy Rating (EPC)</label>
+                                <select class="form-select" id="energy_rating" name="energy_rating" required>
+                                    <option value="A">A (Most Efficient)</option>
+                                    <option value="B">B</option>
+                                    <option value="C" selected>C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G (Least Efficient)</option>
+                                </select>
+                                <div class="form-text">UK property energy efficiency rating</div>
+                            </div>
+                            
+                            <!-- UK Postcode -->
+                            <div class="col-md-6">
+                                <label for="postcode" class="form-label">UK Postcode (Optional)</label>
+                                <input type="text" class="form-control" id="postcode" name="postcode" 
+                                       placeholder="e.g., SW1A 1AA, M1 1AA, B1 1AA" 
+                                       pattern="[A-Z]{1,2}[0-9R][0-9A-Z]? [0-9][A-Z]{2}" 
+                                       title="Enter a valid UK postcode (e.g., SW1A 1AA)">
+                                <div class="form-text">For more precise location-based pricing</div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-calculator"></i> Predict House Price
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateSliderValue(sliderId, value) {
+    document.getElementById(sliderId + '_value').textContent = value;
+    updatePricePreview();
+}
+
+function updatePricePreview() {
+    // Get form values
+    const area = parseFloat(document.getElementById('area').value) || 85;
+    const bedrooms = parseInt(document.getElementById('bedrooms').value) || 3;
+    const bathrooms = parseInt(document.getElementById('bathrooms').value) || 2;
+    const age = parseInt(document.getElementById('age').value) || 20;
+    const location = document.getElementById('location').value;
+    const propertyType = document.getElementById('property_type').value;
+    const garage = document.getElementById('garage').value;
+    const garden = document.getElementById('garden').value;
+    const schoolRating = parseFloat(document.getElementById('school_rating').value) || 7.5;
+    const crimeRate = parseFloat(document.getElementById('crime_rate').value) || 25;
+    const transportLinks = parseFloat(document.getElementById('transport_links').value) || 8.0;
+    const energyRating = document.getElementById('energy_rating').value;
+    
+    // UK-specific location multipliers
+    const locationMultipliers = {
+        'London': 2.5, 'Westminster': 3.0, 'Birmingham': 0.8, 'Manchester': 1.2,
+        'Liverpool': 0.7, 'Leeds': 0.9, 'Sheffield': 0.8, 'Bristol': 1.3,
+        'Oxford': 1.8, 'Cambridge': 1.7, 'Brighton': 1.4, 'Guildford': 1.4
+    };
+    
+    // Property type multipliers
+    const propertyTypeMultipliers = {
+        'Detached': 1.3, 'Semi-Detached': 1.0, 'Terraced': 0.8, 'Flat/Apartment': 0.7
+    };
+    
+    // Energy rating multipliers
+    const energyRatingMultipliers = {
+        'A': 1.1, 'B': 1.05, 'C': 1.0, 'D': 0.95, 'E': 0.9, 'F': 0.85, 'G': 0.8
+    };
+    
+    // Calculate estimated price
+    let basePrice = area * 3000; // Base price per square meter in GBP
+    
+    // Apply multipliers
+    const locationMultiplier = locationMultipliers[location] || 1.0;
+    const propertyTypeMultiplier = propertyTypeMultipliers[propertyType] || 1.0;
+    const energyRatingMultiplier = energyRatingMultipliers[energyRating] || 1.0;
+    
+    let estimatedPrice = basePrice * locationMultiplier * propertyTypeMultiplier * energyRatingMultiplier;
+    
+    // Add bonuses
+    if (garage === 'Yes') estimatedPrice += 15000;
+    if (garden === 'Yes') estimatedPrice += 10000;
+    
+    // School rating impact
+    estimatedPrice += (schoolRating - 5) * 5000;
+    
+    // Crime rate impact
+    estimatedPrice += (crimeRate - 25) * -200;
+    
+    // Transport links impact
+    estimatedPrice += (transportLinks - 6) * 8000;
+    
+    // Age factor
+    if (age > 100) estimatedPrice *= 1.2;
+    else if (age > 50) estimatedPrice *= 1.1;
+    
+    // Ensure minimum price
+    estimatedPrice = Math.max(estimatedPrice, 50000);
+    
+    // Update preview
+    const previewElement = document.getElementById('previewPrice');
+    previewElement.textContent = '£' + estimatedPrice.toLocaleString('en-GB', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    });
+}
+
+// Add event listeners for live updates
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = ['area', 'bedrooms', 'bathrooms', 'age', 'location', 'property_type', 'garage', 'garden', 'school_rating', 'crime_rate', 'transport_links', 'energy_rating'];
+    inputs.forEach(inputId => {
+        document.getElementById(inputId).addEventListener('input', updatePricePreview);
+        document.getElementById(inputId).addEventListener('change', updatePricePreview);
+    });
+    
+    // Initial calculation
+    updatePricePreview();
+});
+</script>
+{% endblock %}

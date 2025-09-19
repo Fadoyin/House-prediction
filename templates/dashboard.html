@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - UK House Price Predictor{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </h1>
+            <p class="lead text-muted">Welcome back, {{ current_user.username }}!</p>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calculator fa-2x mb-3"></i>
+                    <h3 class="card-title">{{ total_predictions }}</h3>
+                    <p class="card-text">Total Predictions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-pound-sign fa-2x mb-3"></i>
+                    <h3 class="card-title">UK Market</h3>
+                    <p class="card-text">Price Predictions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x mb-3"></i>
+                    <h3 class="card-title">85%</h3>
+                    <p class="card-text">Model Accuracy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-3">Quick Actions</h3>
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calculator"></i> Make New Prediction
+                </a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-history"></i> View All Predictions
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Predictions -->
+    {% if recent_predictions %}
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-3">Recent Predictions</h3>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Property Type</th>
+                            <th>Area (m²)</th>
+                            <th>Predicted Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prediction in recent_predictions %}
+                        <tr>
+                            <td>{{ prediction.created_at.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ prediction.location }}</td>
+                            <td>{{ prediction.property_type }}</td>
+                            <td>{{ prediction.area }}</td>
+                            <td><strong>£{{ "{:,.0f}".format(prediction.predicted_price) }}</strong></td>
+                            <td>
+                                <a href="{{ url_for('view_prediction', prediction_id=prediction.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ url_for('history') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-history"></i> View All Predictions
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="card">
+                <div class="card-body py-5">
+                    <i class="fas fa-calculator fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Predictions Yet</h4>
+                    <p class="text-muted">Start by making your first house price prediction!</p>
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> Make First Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

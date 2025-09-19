@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result - UK House Price Predictor{% endblock %}
+
+{% block extra_head %}
+<style>
+    .result-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .result-price {
+        font-size: 3.5rem;
+        font-weight: bold;
+        margin: 20px 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .confidence-badge {
+        background: rgba(255,255,255,0.2);
+        border-radius: 20px;
+        padding: 10px 20px;
+        display: inline-block;
+        margin-top: 15px;
+    }
+    .detail-card {
+        border: none;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .detail-card .card-header {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+    }
+    .price-animation {
+        animation: countUp 2s ease-out;
+    }
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Result Card -->
+            <div class="result-card price-animation">
+                <h2 class="mb-3">🏠 Predicted House Price</h2>
+                <div class="result-price" id="animatedPrice">£{{ "{:,.2f}".format(prediction.predicted_price) }}</div>
+                <p class="mb-0">Estimated Property Value in British Pounds</p>
+                <div class="confidence-badge">
+                    <i class="fas fa-chart-line"></i> {{ prediction.confidence_score }}% Confidence
+                </div>
+            </div>
+            
+            <!-- Property Details -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card detail-card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle"></i> Property Details
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <strong>Area:</strong><br>
+                                    <span class="text-muted">{{ prediction.area }} m²</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Bedrooms:</strong><br>
+                                    <span class="text-muted">{{ prediction.bedrooms }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Bathrooms:</strong><br>
+                                    <span class="text-muted">{{ prediction.bathrooms }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Age:</strong><br>
+                                    <span class="text-muted">{{ prediction.age }} years</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Property Type:</strong><br>
+                                    <span class="text-muted">{{ prediction.property_type }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Energy Rating:</strong><br>
+                                    <span class="badge bg-{{ 'success' if prediction.energy_rating in ['A', 'B'] else 'warning' if prediction.energy_rating in ['C', 'D'] else 'danger' }}">
+                                        {{ prediction.energy_rating }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card detail-card">
+                        <div class="card-header">
+                            <i class="fas fa-map-marker-alt"></i> Location & Amenities
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <strong>Location:</strong><br>
+                                    <span class="text-muted">{{ prediction.location }}{% if prediction.postcode %} ({{ prediction.postcode }}){% endif %}</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Garage:</strong><br>
+                                    <span class="badge bg-{{ 'success' if prediction.garage == 'Yes' else 'secondary' }}">
+                                        {{ prediction.garage }}
+                                    </span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Garden:</strong><br>
+                                    <span class="badge bg-{{ 'success' if prediction.garden == 'Yes' else 'secondary' }}">
+                                        {{ prediction.garden }}
+                                    </span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>School Rating:</strong><br>
+                                    <span class="text-muted">{{ prediction.school_rating }}/10</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Crime Rate:</strong><br>
+                                    <span class="text-muted">{{ prediction.crime_rate }}/1000</span>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Transport Links:</strong><br>
+                                    <span class="text-muted">{{ prediction.transport_links }}/10</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Price Analysis -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card detail-card">
+                        <div class="card-header">
+                            <i class="fas fa-pound-sign"></i> Price per Square Meter
+                        </div>
+                        <div class="card-body text-center">
+                            <h4 class="text-primary">£{{ "{:,.0f}".format(prediction.predicted_price / prediction.area) }}</h4>
+                            <p class="text-muted mb-0">per m²</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card detail-card">
+                        <div class="card-header">
+                            <i class="fas fa-bed"></i> Price per Bedroom
+                        </div>
+                        <div class="card-body text-center">
+                            <h4 class="text-success">£{{ "{:,.0f}".format(prediction.predicted_price / prediction.bedrooms) }}</h4>
+                            <p class="text-muted mb-0">per bedroom</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card detail-card">
+                        <div class="card-header">
+                            <i class="fas fa-calendar"></i> Prediction Date
+                        </div>
+                        <div class="card-body text-center">
+                            <h6 class="text-info">{{ prediction.created_at.strftime('%d %B %Y') }}</h6>
+                            <p class="text-muted mb-0">{{ prediction.created_at.strftime('%H:%M') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-calculator"></i> Make Another Prediction
+                </a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-history"></i> View All Predictions
+                </a>
+            </div>
+            
+            <!-- Disclaimer -->
+            <div class="alert alert-info mt-4" role="alert">
+                <i class="fas fa-info-circle"></i>
+                <strong>Disclaimer:</strong> This prediction is based on machine learning algorithms and UK market data. 
+                Actual property values may vary based on market conditions, property condition, and other factors. 
+                This estimate should be used as a starting point for property valuation and not as a definitive price.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Animate the price counter
+function animatePrice() {
+    const targetPrice = {{ prediction.predicted_price }};
+    const priceElement = document.getElementById('animatedPrice');
+    const duration = 2000; // 2 seconds
+    const startTime = performance.now();
+    
+    function updatePrice(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const currentPrice = targetPrice * easeOutQuart;
+        
+        priceElement.textContent = '£' + currentPrice.toLocaleString('en-GB', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+        
+        if (progress < 1) {
+            requestAnimationFrame(updatePrice);
+        }
+    }
+    
+    requestAnimationFrame(updatePrice);
+}
+
+// Start animation when page loads
+document.addEventListener('DOMContentLoaded', animatePrice);
+</script>
+{% endblock %}
